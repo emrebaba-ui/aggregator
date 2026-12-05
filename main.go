@@ -4,10 +4,14 @@ import (
 	"fmt"
 	"os"
 	"github.com/emrebaba-ui/aggregator/internal/config"
+	_ "github.com/lib/pq"
+	"github.com/emrebaba-ui/aggregator/internal/database"
+	"database/sql"
 )
 
 type state struct {
 	configPointer	*config.Config
+	db 				*database.Queries
 }
 
 func main() {
@@ -17,8 +21,16 @@ func main() {
 		os.Exit(1)
 	}
 
+	dbUrl := cfg.DbUrl
+	db, err := sql.Open("postgres", dbUrl)
+	if err != nil {
+		fmt.Println("error getting the database url")
+		os.Exit(1)
+	}
+
 	s := state {
 		configPointer: &cfg,
+		db: database.New(db),
 	}
 
 	cmds := commands{
@@ -35,7 +47,9 @@ func main() {
 		args: args[2:],
 	}
 
-	cmds.register(cmd.name, handlerLogin)
+
+	cmds.register("login", handlerLogin)
+	cmds.register("register", handlerRegister)
 
 	err = cmds.run(&s, cmd)
 	if err != nil {
