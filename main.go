@@ -35,7 +35,7 @@ func main() {
 		args: args[2:],
 	}
 
-	cmds.register("login", handlerLogin)
+	cmds.register(cmd.name, handlerLogin)
 
 	err = cmds.run(&s, cmd)
 	if err != nil {

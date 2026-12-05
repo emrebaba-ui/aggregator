@@ -1,0 +1,1 @@
+psql 'postgres://postgres:emre@localhost:5432/gator'
