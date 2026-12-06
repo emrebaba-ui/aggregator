@@ -56,3 +56,30 @@ func handlerRegister(s *state, cmd command) error {
 
 	return nil	
 }
+
+func handlerReset(s *state, cmd command) error {
+	err := s.db.ResetUsers(context.Background())
+	if err != nil {
+		return fmt.Errorf("reset has been failed: %w", err)
+	} else {
+		fmt.Println("reset was successful")
+	}
+	return nil
+}
+
+func handlerGetUsers(s *state, cmd command) error {
+	userList, err := s.db.GetUsers(context.Background())
+	if err != nil {
+		return fmt.Errorf("error getting all users: %w", err)
+	}
+
+	currentUser := s.configPointer.CurrentUserName
+	for _, user := range userList {
+		if user.Name == currentUser {
+			fmt.Printf("* %s (current)\n", user.Name)
+		} else {
+			fmt.Printf("* %s\n", user.Name)
+	}
+}
+	return nil
+}
