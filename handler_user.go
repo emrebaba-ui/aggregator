@@ -83,3 +83,26 @@ func handlerGetUsers(s *state, cmd command) error {
 }
 	return nil
 }
+
+func handlerAgg(s *state, cmd command) error {
+	var url string
+	if len(cmd.args) == 1 {
+		url = cmd.args[0]
+	} else {
+		url = "https://www.wagslane.dev/index.xml"
+		// return fmt.Errorf("agg must have 1 url but has %d", len(cmd.args))
+	} 
+
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+
+	feed, err := fetchFeed(ctx, url)
+	if err != nil {
+		return fmt.Errorf("error getting feed: %w", err)
+	}
+
+	
+	fmt.Printf("%+v\n", feed)
+
+	return nil
+}
