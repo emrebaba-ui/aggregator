@@ -16,7 +16,7 @@ func handlerLogin(s *state, cmd command) error {
 
 	username := cmd.args[0]
 	if _, err := s.db.GetUser(context.Background(), username); err != nil {
-		return fmt.Errorf("%s does not exits in the database", username)
+		return fmt.Errorf("%s does not exits in the database\n", username)
 	}
 
 	err := s.configPointer.SetUser(username)
@@ -30,7 +30,7 @@ func handlerLogin(s *state, cmd command) error {
 
 func handlerRegister(s *state, cmd command) error {
 	if len(cmd.args) != 1 {
-		return fmt.Errorf("register must have 1 username but has %d", len(cmd.args))
+		return fmt.Errorf("register must have 1 username but has %d\n", len(cmd.args))
 	}
 	username := cmd.args[0]
 
@@ -42,25 +42,25 @@ func handlerRegister(s *state, cmd command) error {
 
 	user, err := s.db.CreateUser(context.Background(), newEntry)
 	if err != nil {
-		return fmt.Errorf("error creating new user: %w", err)
+		return fmt.Errorf("error creating new user: %w\n", err)
 	} else {
 		fmt.Printf("%+v\n", user)
 	}
 
 	err = s.configPointer.SetUser(username)
 	if err != nil {
-		return fmt.Errorf("error setting the username: %w", err)
+		return fmt.Errorf("error setting the username: %w\n", err)
 	} else {
 		fmt.Printf("%s has been set", username)
 	}
 
-	return nil	
+	return nil
 }
 
 func handlerReset(s *state, cmd command) error {
 	err := s.db.ResetUsers(context.Background())
 	if err != nil {
-		return fmt.Errorf("reset has been failed: %w", err)
+		return fmt.Errorf("reset has been failed: %w\n", err)
 	} else {
 		fmt.Println("reset was successful")
 	}
@@ -70,7 +70,7 @@ func handlerReset(s *state, cmd command) error {
 func handlerGetUsers(s *state, cmd command) error {
 	userList, err := s.db.GetUsers(context.Background())
 	if err != nil {
-		return fmt.Errorf("error getting all users: %w", err)
+		return fmt.Errorf("error getting all users: %w\n", err)
 	}
 
 	currentUser := s.configPointer.CurrentUserName
@@ -79,8 +79,8 @@ func handlerGetUsers(s *state, cmd command) error {
 			fmt.Printf("* %s (current)\n", user.Name)
 		} else {
 			fmt.Printf("* %s\n", user.Name)
+		}
 	}
-}
 	return nil
 }
 
@@ -91,18 +91,48 @@ func handlerAgg(s *state, cmd command) error {
 	} else {
 		url = "https://www.wagslane.dev/index.xml"
 		// return fmt.Errorf("agg must have 1 url but has %d", len(cmd.args))
-	} 
+	}
 
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
 
 	feed, err := fetchFeed(ctx, url)
 	if err != nil {
-		return fmt.Errorf("error getting feed: %w", err)
+		return fmt.Errorf("error getting feed: %w\n", err)
 	}
 
-	
 	fmt.Printf("%+v\n", feed)
+
+	return nil
+}
+
+func handlerAddFeed(s *state, cmd command) error {
+	if len(cmd.args) != 2 {
+		return fmt.Errorf("addfeed must have 2 args but has %d\n", len(cmd.args))
+	}
+
+	feedName := cmd.args[0]
+	feedUrl := cmd.args[1]
+	currentUser := s.configPointer.CurrentUserName
+	userDb, err := s.db.GetUser(context.Background(), currentUser)
+	if err != nil {
+		return fmt.Errorf("error getting user from db: %w\n", err)
+	}
+
+	feed := database.PushFeedParams{
+		ID:        uuid.New(),
+		UserID:    userDb.ID,
+		Name:      feedName,
+		Url:       feedUrl,
+		CreatedAt: time.Now(),
+		UpdatedAt: time.Now(),
+	}
+
+	feedPushed, err := s.db.PushFeed(context.Background(), feed)
+	if err != nil {
+		return fmt.Errorf("error pushing the feed: %w\n", err)
+	}
+	fmt.Printf("%+v\n", feedPushed)
 
 	return nil
 }

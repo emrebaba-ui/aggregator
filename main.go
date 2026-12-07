@@ -1,17 +1,17 @@
 package main
 
 import (
-	"fmt"
-	"os"
-	"github.com/emrebaba-ui/aggregator/internal/config"
-	_ "github.com/lib/pq"
-	"github.com/emrebaba-ui/aggregator/internal/database"
 	"database/sql"
+	"fmt"
+	"github.com/emrebaba-ui/aggregator/internal/config"
+	"github.com/emrebaba-ui/aggregator/internal/database"
+	_ "github.com/lib/pq"
+	"os"
 )
 
 type state struct {
-	configPointer	*config.Config
-	db 				*database.Queries
+	configPointer *config.Config
+	db            *database.Queries
 }
 
 func main() {
@@ -28,9 +28,9 @@ func main() {
 		os.Exit(1)
 	}
 
-	s := state {
+	s := state{
 		configPointer: &cfg,
-		db: database.New(db),
+		db:            database.New(db),
 	}
 
 	cmds := commands{
@@ -43,16 +43,16 @@ func main() {
 		os.Exit(1)
 	}
 	cmd := command{
-		name: args[1], 
+		name: args[1],
 		args: args[2:],
 	}
-
 
 	cmds.register("login", handlerLogin)
 	cmds.register("register", handlerRegister)
 	cmds.register("reset", handlerReset)
 	cmds.register("users", handlerGetUsers)
 	cmds.register("agg", handlerAgg)
+	cmds.register("addfeed", handlerAddFeed)
 
 	err = cmds.run(&s, cmd)
 	if err != nil {

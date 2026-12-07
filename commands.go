@@ -3,8 +3,8 @@ package main
 import "fmt"
 
 type command struct {
-	name	string
-	args	[]string
+	name string
+	args []string
 }
 
 type commands struct {
@@ -22,4 +22,3 @@ func (c *commands) run(s *state, cmd command) error {
 func (c *commands) register(name string, f func(*state, command) error) {
 	c.cmdList[name] = f
 }
-
