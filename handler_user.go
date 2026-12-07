@@ -134,6 +134,17 @@ func handlerAddFeed(s *state, cmd command) error {
 	}
 	fmt.Printf("%+v\n", feedPushed)
 
+	arg := database.CreateFeedFollowParams{
+		ID:			uuid.New(),
+		CreatedAt:	time.Now(),
+		UpdatedAt:	time.Now(),
+		UserID:		userDb.ID,
+		FeedID:		feed.ID,
+	}
+	_, err = s.db.CreateFeedFollow(context.Background(), arg)
+	if err != nil {
+		return fmt.Errorf("error creating the follow-feed: %w\n", err)
+	}
 	return nil
 }
 
@@ -154,5 +165,63 @@ func handlerFeeds(s *state, cmd command) error {
 		fmt.Println("feed name: ", item.Name)
 		fmt.Println("feed URL: ", item.Url)
 	}
+	return nil
+}
+
+func handlerFollow(s *state, cmd command) error {
+	if len(cmd.args) != 1 {
+		return fmt.Errorf("follow must have 1 argument but has %d\n", len(cmd.args))
+	}
+	url := cmd.args[0]
+
+	feed, err := s.db.GetFeedByUrl(context.Background(), url)
+	if err != nil {
+		return fmt.Errorf("error getting feeds: %w\n", err)
+	}
+
+	currentUser := s.configPointer.CurrentUserName
+	userDb, err := s.db.GetUser(context.Background(), currentUser)
+	if err != nil {
+		return fmt.Errorf("error getting user db: %w\n", err)
+	}
+	userId := userDb.ID
+
+	
+	var arg database.CreateFeedFollowParams
+	arg.UserID = userId
+	arg.FeedID = feed.ID
+	arg.CreatedAt = time.Now()
+	arg.UpdatedAt = arg.CreatedAt
+	arg.ID = uuid.New()
+	newRow, err := s.db.CreateFeedFollow(context.Background(), arg)
+	if err != nil {
+		return fmt.Errorf("error storing new feed-follow: %w", err)
+	}
+	fmt.Printf("Name: %s - User: %s feed-follow created\n", newRow.FeedName, newRow.UserName)
+
+	return nil
+}
+
+func handlerFollowing(s *state, cmd command) error {
+	currentUser := s.configPointer.CurrentUserName
+
+	userDb, err := s.db.GetUser(context.Background(), currentUser)
+	if err != nil {
+		return fmt.Errorf("error getting user db: %w\n", err)
+	}
+
+	rows, err := s.db.GetFeedFollowsForUser(context.Background(), userDb.ID)
+	if err != nil {
+		return fmt.Errorf("error getting feed follows for user: %w\n", err)
+	}
+
+	fmt.Printf("all feeds for %s: ", currentUser)
+	for i, row := range rows {
+		if i != 0 {
+			fmt.Print(", ")
+		}
+		fmt.Print(row.FeedName)
+	}
+	fmt.Println()
 	return nil
 }
