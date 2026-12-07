@@ -12,6 +12,41 @@ import (
 	"github.com/google/uuid"
 )
 
+const getFeeds = `-- name: GetFeeds :many
+SELECT id, user_id, name, url, created_at, updated_at
+FROM feeds
+`
+
+func (q *Queries) GetFeeds(ctx context.Context) ([]Feed, error) {
+	rows, err := q.db.QueryContext(ctx, getFeeds)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []Feed
+	for rows.Next() {
+		var i Feed
+		if err := rows.Scan(
+			&i.ID,
+			&i.UserID,
+			&i.Name,
+			&i.Url,
+			&i.CreatedAt,
+			&i.UpdatedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const pushFeed = `-- name: PushFeed :one
 INSERT INTO feeds(id, user_id, name, url, created_at, updated_at)
 VALUES ($1, $2, $3, $4, $5, $6)

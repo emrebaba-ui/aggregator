@@ -136,3 +136,23 @@ func handlerAddFeed(s *state, cmd command) error {
 
 	return nil
 }
+
+func handlerFeeds(s *state, cmd command) error {
+	items, err := s.db.GetFeeds(context.Background())
+	if err != nil {
+		return fmt.Errorf("error getting feeds from db: %w\n", err)
+	}
+
+	for i, item := range items {
+		creatorId := item.UserID
+		creator, err := s.db.GetUserById(context.Background(), creatorId)
+		if err != nil {
+			return fmt.Errorf("error getting user by the ID: %w\n", err)
+		}
+		fmt.Print(i + 1, ". ")
+		fmt.Println("owner: ", creator.Name)
+		fmt.Println("feed name: ", item.Name)
+		fmt.Println("feed URL: ", item.Url)
+	}
+	return nil
+}
