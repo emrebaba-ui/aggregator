@@ -3,10 +3,11 @@ package main
 import (
 	"database/sql"
 	"fmt"
+	"os"
+
 	"github.com/emrebaba-ui/aggregator/internal/config"
 	"github.com/emrebaba-ui/aggregator/internal/database"
 	_ "github.com/lib/pq"
-	"os"
 )
 
 type state struct {
@@ -52,10 +53,10 @@ func main() {
 	cmds.register("reset", handlerReset)
 	cmds.register("users", handlerGetUsers)
 	cmds.register("agg", handlerAgg)
-	cmds.register("addfeed", handlerAddFeed)
+	cmds.register("addfeed", middlewareLoggedIn(handlerAddFeed))
 	cmds.register("feeds", handlerFeeds)
-	cmds.register("follow", handlerFollow)
-	cmds.register("following", handlerFollowing)
+	cmds.register("follow", middlewareLoggedIn(handlerFollow))
+	cmds.register("following", middlewareLoggedIn(handlerFollowing))
 
 	err = cmds.run(&s, cmd)
 	if err != nil {
