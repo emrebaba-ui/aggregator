@@ -12,23 +12,26 @@ import (
 
 
 func handlerAgg(s *state, cmd command) error {
-	var url string
+	var timeArg string
 	if len(cmd.args) == 1 {
-		url = cmd.args[0]
+		timeArg = cmd.args[0]
 	} else {
-		url = "https://www.wagslane.dev/index.xml"
-		// return fmt.Errorf("agg must have 1 url but has %d", len(cmd.args))
+		return fmt.Errorf("agg must have 1 arg but has %d", len(cmd.args))
 	}
 
-	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
-	defer cancel()
-
-	feed, err := fetchFeed(ctx, url)
+	timeBetweenReqs, err := time.ParseDuration(timeArg)
 	if err != nil {
-		return fmt.Errorf("error getting feed: %w\n", err)
+		return fmt.Errorf("error parsing the time from the first arg: %w\n", err)
 	}
 
-	fmt.Printf("%+v\n", feed)
+	fmt.Println("Collecting feeds every ", cmd.args[0])
+	ticker := time.NewTicker(timeBetweenReqs)
+	for ; ; <-ticker.C {
+		err = scrapeFeeds(s)
+		if err != nil {
+			return fmt.Errorf("error scraping feed: %w\n", err)
+		}
+	}
 
 	return nil
 }
