@@ -51,3 +51,28 @@ func handlerFollowing(s *state, cmd command, user database.User) error {
 	fmt.Println()
 	return nil
 }
+
+func handlerUnfollow(s *state, cmd command, user database.User) error {
+	if len(cmd.args) == 0 {
+		return fmt.Errorf("unfollow needs 1 argument but has %d\n", len(cmd.args))
+	}
+	url := cmd.args[0]
+	feed, err := s.db.GetFeedByUrl(context.Background(), url)
+	if err != nil {
+		return fmt.Errorf("error getting feed by url: %w\n", err)
+	}
+	
+	arg := database.DeleteFeedFollowParams{
+		UserID: user.ID,
+		FeedID: feed.ID,
+	}
+
+	err = s.db.DeleteFeedFollow(context.Background(), arg)
+	if err != nil {
+		return fmt.Errorf("error deleting feed-follow: %w\n", err)
+	}
+	
+	fmt.Println("feed-follow deleted for:")
+	fmt.Printf("%+v\n", arg)
+	return nil
+}
