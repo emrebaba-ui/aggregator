@@ -32,8 +32,6 @@ func handlerAgg(s *state, cmd command) error {
 			return fmt.Errorf("error scraping feed: %w\n", err)
 		}
 	}
-
-	return nil
 }
 
 func handlerAddFeed(s *state, cmd command, user database.User) error {
