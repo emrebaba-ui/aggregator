@@ -1,6 +1,6 @@
 # Gator
 
-Gator is a Go CLI for following RSS feeds. It stores users and feed subscriptions in PostgreSQL.
+Gator is a Go CLI for following RSS feeds and aggregating posts. It stores users, feed subscriptions, and posts in PostgreSQL.
 
 ## Requirements
 
@@ -11,13 +11,19 @@ Make sure that Go's bin directory (usually `$GOPATH/bin` or `$HOME/go/bin`) is i
 
 ## Install
 
-Install the `gator` CLI from the module:
+Install the CLI from the module:
 
 ```bash
 go install github.com/emrebaba-ui/aggregator@latest
 ```
 
-This uses [`go install`](https://pkg.go.dev/cmd/go#hdr-Compile_and_install_packages_and_dependencies) to compile and place the executable on Go's bin path.
+This uses [`go install`](https://pkg.go.dev/cmd/go#hdr-Compile_and_install_packages_and_dependencies) to compile and place the executable on Go's bin path as `aggregator` (matching the module name).
+
+If you want to install it locally under the `gator` command name instead, run from the repository root:
+
+```bash
+go build -o "$(go env GOPATH)/bin/gator" .
+```
 
 ## Set up the database
 
@@ -62,16 +68,20 @@ gator users
 gator login alice
 
 # Add a feed (this also follows it)
-gator addfeed "Boot.dev" "https://blog.boot.dev/index.xml"
+gator addfeed "Wired" "https://www.wired.com/feed/rss"
 
 # Manage subscriptions
 gator feeds
-gator follow "https://example.com/feed.xml"
+gator follow "https://www.wired.com/feed/rss"
 gator following
-gator unfollow "https://example.com/feed.xml"
+gator unfollow "https://www.wired.com/feed/rss"
 
-# Fetch a feed (defaults to the Wagslane feed if no URL is supplied)
-gator agg "https://blog.boot.dev/index.xml"
+# Continuously fetch feeds on an interval (e.g. 10s, 1m) and save posts
+gator agg 10s
+
+# Browse recent posts from feeds you follow (default limit: 2)
+gator browse
+gator browse 10
 
 # Clear all users and their related data
 gator reset
